@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>သူရဇ္ဇ အခါ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Pyidaungsu", "Noto Sans Myanmar", "Padauk", sans-serif;
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 14px 28px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* အလင်း/အမှောင် ခလုတ် (ဘယ်ဘက် အပေါ်ဆုံး) */
+    .theme-toggle-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 1000;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1.5px solid #475569;
+      background: rgba(30, 41, 59, 0.92);
+      color: #fde68a;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-toggle-btn:active {
+      transform: scale(0.95);
+    }
+
+    .header {
+      text-align: center;
+      width: 100%;
+      max-width: 420px;
+      margin-bottom: 14px;
+      padding-top: 36px;
+    }
+
+    .title {
+      font-size: 21px;
+      font-weight: 700;
+      color: #fbbf24;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 8px rgba(251, 191, 36, 0.25);
+    }
+
+    /* အခါ ၇ မျိုး ရွေးချယ်ရန် ခလုတ်များ */
+    .akha-selector {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .akha-btn {
+      border: 1.5px solid #475569;
+      border-radius: 10px;
+      padding: 7px 11px;
+      background: rgba(30, 41, 59, 0.9);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .akha-btn:active {
+      transform: scale(0.95);
+    }
+
+    .akha-btn.active {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border-color: #fbbf24;
+      color: #0f172a;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .start-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-practice {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-restart {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
+    }
+
+    .main-content {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 420px;
+      animation: fadeIn 0.35s ease forwards;
+    }
+
+    .main-content.active {
+      display: flex;
+    }
+
+    .formula-card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1.5px solid #fbbf24;
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      width: 100%;
+    }
+
+    .formula-card.hidden {
+      display: none;
+    }
+
+    .formula-digits {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .digit-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 32px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .digit-chip.highlight {
+      background: #fbbf24;
+      color: #0f172a;
+      transform: scale(1.12);
+    }
+
+    .feedback-card {
+      display: none;
+      width: 100%;
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.5;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.25s ease forwards;
+    }
+
+    .feedback-card.error {
+      display: block;
+      background: rgba(127, 29, 29, 0.95);
+      border: 1.5px solid #ef4444;
+      color: #fecaca;
+    }
+
+    .feedback-card.success {
+      display: block;
+      background: rgba(6, 78, 59, 0.95);
+      border: 1.5px solid #22c55e;
+      color: #86efac;
+    }
+
+    .feedback-card.info {
+      display: block;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1.5px solid #fbbf24;
+      color: #fde68a;
+    }
+
+    .columns-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .box {
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 0 10px;
+      text-align: center;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.12s ease, color 0.2s ease;
+    }
+
+    .box-header {
+      background: #334155;
+      border: 1px solid #475569;
+      color: #fbbf24;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .box-fixed {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid #475569;
+      color: #e2e8f0;
+    }
+
+    .box-fixed.active-row,
+    .box-fixed.selected-row {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+    }
+
+    .box-slide {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px dashed #475569;
+      color: transparent;
+      overflow: hidden;
+      justify-content: flex-start;
+      padding-left: 24px;
+      padding-right: 10px;
+    }
+
+    .practice-mode .box-fixed,
+    .practice-mode .box-slide {
+      cursor: pointer;
+    }
+
+    .practice-mode .box-slide:not(.revealed):not(.practice-wrong) {
+      border-color: #64748b;
+      background: rgba(30, 41, 59, 0.55);
+    }
+
+    .practice-mode .box-slide.selected-box {
+      border: 2px solid #fbbf24 !important;
+      background: rgba(251, 191, 36, 0.16) !important;
+      color: #fde68a;
+      justify-content: center;
+      padding-left: 10px;
+      font-size: 13px;
+    }
+
+    .practice-mode .box-slide:not(.revealed):active,
+    .practice-mode .box-fixed:active {
+      transform: scale(0.97);
+    }
+
+    .box-slide.revealed {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      border: 1px solid #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35);
+      cursor: default;
+    }
+
+    .box-slide.practice-correct {
+      background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+      border: 1.5px solid #22c55e;
+      color: #86efac;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25);
+      cursor: default;
+    }
+
+    .box-slide.practice-correct .num-badge {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .box-slide.practice-correct .label-text {
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    .box-slide.practice-wrong {
+      background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%) !important;
+      border: 1.5px solid #ef4444 !important;
+      color: #fecaca !important;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+    }
+
+    .box-slide.practice-wrong .num-badge {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .box-slide.practice-wrong .label-text {
+      color: #fecaca;
+      font-weight: 700;
+    }
+
+    .slide-inner {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      opacity: 0;
+      transform: translateX(28px);
+    }
+
+    .box-slide.revealed .slide-inner,
+    .box-slide.practice-wrong .slide-inner {
+      animation: slideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .num-badge {
+      background: #fbbf24;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 15px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .label-text {
+      white-space: nowrap;
+    }
+
+    .bottom-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .bottom-actions .btn {
+      flex: 1;
+      padding: 11px 12px;
+      font-size: 14px;
+    }
+
+    .digit-pad {
+      display: none;
+      width: 100%;
+      margin-top: 14px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #475569;
+      border-radius: 14px;
+      padding: 10px 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .digit-pad.active {
+      display: block;
+    }
+
+    .digit-pad-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .digit-btn {
+      height: 44px;
+      border: 1.5px solid #fbbf24;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #fde68a;
+      font-family: inherit;
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .digit-btn:active {
+      transform: scale(0.93);
+      background: #fbbf24;
+      color: #0f172a;
+    }
+
+    /* Light Mode Styles - စာလုံးနှင့် UI အားလုံး ထင်ရှားပြတ်သားစေရန် */
+    body.light-mode {
+      background: linear-gradient(160deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #0f172a;
+    }
+
+    body.light-mode .theme-toggle-btn {
+      background: #ffffff;
+      border-color: #94a3b8;
+      color: #0f172a;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    body.light-mode .title {
+      color: #92400e;
+      text-shadow: none;
+    }
+
+    body.light-mode .akha-btn {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #1e293b;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    body.light-mode .akha-btn.active {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      border-color: #b45309;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.28);
+    }
+
+    body.light-mode .formula-card {
+      background: #ffffff;
+      border-color: #d97706;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    body.light-mode .formula-digits {
+      color: #78350f;
+    }
+
+    body.light-mode .digit-chip.highlight {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    body.light-mode .feedback-card.info {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #78350f;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    body.light-mode .feedback-card.success {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    body.light-mode .feedback-card.error {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    body.light-mode .box-header {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #92400e;
+    }
+
+    body.light-mode .box-fixed {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+
+    body.light-mode .box-fixed.active-row,
+    body.light-mode .box-fixed.selected-row {
+      border-color: #d97706;
+      background: #fef3c7;
+      color: #78350f;
+    }
+
+    body.light-mode .box-slide {
+      background: rgba(255, 255, 255, 0.8);
+      border-color: #94a3b8;
+    }
+
+    body.light-mode .practice-mode .box-slide:not(.revealed):not(.practice-wrong) {
+      border-color: #94a3b8;
+      background: #ffffff;
+    }
+
+    body.light-mode .practice-mode .box-slide.selected-box {
+      border-color: #d97706 !important;
+      background: #fef3c7 !important;
+      color: #78350f;
+    }
+
+    body.light-mode .box-slide.revealed {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    body.light-mode .box-slide.practice-correct {
+      background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+      border-color: #15803d;
+      color: #ffffff;
+    }
+
+    body.light-mode .box-slide.practice-correct .num-badge {
+      background: #ffffff;
+      color: #14532d;
+    }
+
+    body.light-mode .box-slide.practice-correct .label-text {
+      color: #ffffff;
+    }
+
+    body.light-mode .box-slide.practice-wrong {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+      border-color: #b91c1c !important;
+      color: #ffffff !important;
+    }
+
+    body.light-mode .box-slide.practice-wrong .num-badge {
+      background: #ffffff;
+      color: #991b1b;
+    }
+
+    body.light-mode .box-slide.practice-wrong .label-text {
+      color: #ffffff;
+    }
+
+    body.light-mode .digit-pad {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    body.light-mode .digit-btn {
+      background: #f8fafc;
+      border-color: #d97706;
+      color: #78350f;
+    }
+
+    body.light-mode .digit-btn:active {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    @keyframes slideIn {
+      0% {
+        opacity: 0;
+        transform: translateX(24px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="အလင်း အမှောင် ပြောင်းရန်">
+    ☀️ အလင်း
+  </button>
+
+  <div class="header">
+    <h1 id="pageTitle" class="title">သူရဇ္ဇ အခါ</h1>
+
+    <!-- အခါ ၇ မျိုး ရွေးချယ်ရန် ခလုတ် ၇ ခု -->
+    <div id="akhaSelector" class="akha-selector">
+      <button class="akha-btn active" onclick="selectAkha(0)">သူရဇ္ဇ အခါ</button>
+      <button class="akha-btn" onclick="selectAkha(1)">သောကြ အခါ</button>
+      <button class="akha-btn" onclick="selectAkha(2)">ဗုဒ္ဓ အခါ</button>
+      <button class="akha-btn" onclick="selectAkha(3)">စန္ဒြော အခါ</button>
+      <button class="akha-btn" onclick="selectAkha(4)">သောရီ အခါ</button>
+      <button class="akha-btn" onclick="selectAkha(5)">ဂုရု အခါ</button>
+      <button class="akha-btn" onclick="selectAkha(6)">ဘောမ အခါ</button>
+    </div>
+
+    <div id="startActions" class="start-actions">
+      <button id="startBtn" class="btn btn-primary" onclick="startWatchMode()">အခါ ထူပုံ ကြည့်မည်</button>
+      <button id="practiceBtn" class="btn btn-practice" onclick="startPracticeMode()">လေ့ကျင့်ရန်</button>
+    </div>
+  </div>
+
+  <div id="mainContent" class="main-content">
+    <div id="formulaCard" class="formula-card">
+      <div class="formula-digits" id="formulaDigits">
+        <span class="digit-chip" id="chip-0">၁</span>-
+        <span class="digit-chip" id="chip-1">၆</span>-
+        <span class="digit-chip" id="chip-2">၄</span>-
+        <span class="digit-chip" id="chip-3">၂</span>-
+        <span class="digit-chip" id="chip-4">၀</span>-
+        <span class="digit-chip" id="chip-5">၅</span>-
+        <span class="digit-chip" id="chip-6">၃</span>
+      </div>
+    </div>
+
+    <div id="feedbackCard" class="feedback-card"></div>
+
+    <div id="columnsWrapper" class="columns-wrapper">
+      <!-- ပထမ အတန်း (အသေ - ၈ ကွက်) -->
+      <div class="column">
+        <div class="box box-header">အခါဌာန</div>
+        <div class="box box-fixed" id="fixed-0" onclick="handleRowSelect(0)">နဝင်း</div>
+        <div class="box box-fixed" id="fixed-1" onclick="handleRowSelect(1)">အညွန့်</div>
+        <div class="box box-fixed" id="fixed-2" onclick="handleRowSelect(2)">ဆပွတ်</div>
+        <div class="box box-fixed" id="fixed-3" onclick="handleRowSelect(3)">အချာ</div>
+        <div class="box box-fixed" id="fixed-4" onclick="handleRowSelect(4)">စတုရန်း</div>
+        <div class="box box-fixed" id="fixed-5" onclick="handleRowSelect(5)">အမြစ်</div>
+        <div class="box box-fixed" id="fixed-6" onclick="handleRowSelect(6)">တြိရန်း</div>
+      </div>
+
+      <!-- ဒုတိယ အတန်း (ဆလိုက် - ၈ ကွက်) -->
+      <div class="column">
+        <div id="slideHeader" class="box box-header">သူရဇ္ဇ အခါ</div>
+        <div class="box box-slide" id="slide-0" onclick="handleRowSelect(0)"></div>
+        <div class="box box-slide" id="slide-1" onclick="handleRowSelect(1)"></div>
+        <div class="box box-slide" id="slide-2" onclick="handleRowSelect(2)"></div>
+        <div class="box box-slide" id="slide-3" onclick="handleRowSelect(3)"></div>
+        <div class="box box-slide" id="slide-4" onclick="handleRowSelect(4)"></div>
+        <div class="box box-slide" id="slide-5" onclick="handleRowSelect(5)"></div>
+        <div class="box box-slide" id="slide-6" onclick="handleRowSelect(6)"></div>
+      </div>
+    </div>
+
+    <div class="bottom-actions">
+      <button id="restartBtn" class="btn btn-restart" onclick="restartCurrentMode()">ပြန်စရန်</button>
+      <button id="switchModeBtn" class="btn btn-practice" onclick="toggleMode()">လေ့ကျင့်ရန်</button>
+    </div>
+
+    <div id="digitPad" class="digit-pad">
+      <div class="digit-pad-grid">
+        <button class="digit-btn" onclick="handleDigitSelect('၁')">၁</button>
+        <button class="digit-btn" onclick="handleDigitSelect('၂')">၂</button>
+        <button class="digit-btn" onclick="handleDigitSelect('၃')">၃</button>
+        <button class="digit-btn" onclick="handleDigitSelect('၄')">၄</button>
+        <button class="digit-btn" onclick="handleDigitSelect('၅')">၅</button>
+        <button class="digit-btn" onclick="handleDigitSelect('၆')">၆</button>
+        <button class="digit-btn" onclick="handleDigitSelect('၀')">၀</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rowNames = ["နဝင်း", "အညွန့်", "ဆပွတ်", "အချာ", "စတုရန်း", "အမြစ်", "တြိရန်း"];
+
+    const akhaData = [
+      { name: "သူရဇ္ဇ အခါ", digits: ["၁", "၆", "၄", "၂", "၀", "၅", "၃"] },
+      { name: "သောကြ အခါ", digits: ["၆", "၄", "၂", "၀", "၅", "၃", "၁"] },
+      { name: "ဗုဒ္ဓ အခါ", digits: ["၄", "၂", "၀", "၅", "၃", "၁", "၆"] },
+      { name: "စန္ဒြော အခါ", digits: ["၂", "၀", "၅", "၃", "၁", "၆", "၄"] },
+      { name: "သောရီ အခါ", digits: ["၀", "၅", "၃", "၁", "၆", "၄", "၂"] },
+      { name: "ဂုရု အခါ", digits: ["၅", "၃", "၁", "၆", "၄", "၂", "၀"] },
+      { name: "ဘောမ အခါ", digits: ["၃", "၁", "၆", "၄", "၂", "၀", "၅"] }
+    ];
+
+    const stepOrder = [
+      { rowIndex: 3, name: "အချာ" },
+      { rowIndex: 2, name: "ဆပွတ််" },
+      { rowIndex: 4, name: "စတုရန်း" },
+      { rowIndex: 1, name: "အညွန့်" },
+      { rowIndex: 5, name: "အမြစ်" },
+      { rowIndex: 0, name: "နဝင်း" },
+      { rowIndex: 6, name: "တြိရန်း" }
+    ];
+
+    let currentAkhaIndex = 0;
+    let sequence = buildSequence(0);
+
+    let slideTimer = null;
+    let resetTimer = null;
+    let currentStep = 0;
+    let currentMode = "watch";
+    let revealedRows = new Set();
+    let selectedRow = null;
+    let isLocked = false;
+
+    function buildSequence(akhaIndex) {
+      const digits = akhaData[akhaIndex].digits;
+      return stepOrder.map((step, idx) => ({
+        rowIndex: step.rowIndex,
+        name: step.name,
+        digit: digits[idx],
+        chipIndex: idx
+      }));
+    }
+
+    function selectAkha(index) {
+      currentAkhaIndex = index;
+      const akha = akhaData[index];
+      sequence = buildSequence(index);
+
+      document.title = akha.name;
+      document.getElementById("pageTitle").textContent = akha.name;
+      document.getElementById("slideHeader").textContent = akha.name;
+
+      for (let i = 0; i < 7; i++) {
+        document.getElementById("chip-" + i).textContent = akha.digits[i];
+      }
+
+      document.querySelectorAll(".akha-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === index);
+      });
+
+      const mainContent = document.getElementById("mainContent");
+      if (mainContent.classList.contains("active")) {
+        restartCurrentMode();
+      }
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle("light-mode");
+      const btn = document.getElementById("themeToggleBtn");
+      btn.textContent = isLight ? "🌙 အမှောင်" : "☀️ အလင်း";
+    }
+
+    function hideFeedback() {
+      const feedbackCard = document.getElementById("feedbackCard");
+      feedbackCard.className = "feedback-card";
+      feedbackCard.textContent = "";
+    }
+
+    function showFeedback(type, message) {
+      const feedbackCard = document.getElementById("feedbackCard");
+      feedbackCard.className = "feedback-card " + type;
+      feedbackCard.textContent = message;
+    }
+
+    function clearSelectionHighlights() {
+      for (let i = 0; i < 7; i++) {
+        const fixedBox = document.getElementById("fixed-" + i);
+        const slideBox = document.getElementById("slide-" + i);
+        fixedBox.classList.remove("selected-row");
+        if (!revealedRows.has(i)) {
+          slideBox.classList.remove("selected-box", "practice-wrong");
+          slideBox.innerHTML = "";
+        }
+      }
+    }
+
+    function resetBoard(keepFeedback = false) {
+      if (slideTimer) {
+        clearInterval(slideTimer);
+        slideTimer = null;
+      }
+      if (resetTimer) {
+        clearTimeout(resetTimer);
+        resetTimer = null;
+      }
+      currentStep = 0;
+      revealedRows.clear();
+      selectedRow = null;
+      isLocked = false;
+
+      if (!keepFeedback) {
+        hideFeedback();
+      }
+
+      for (let i = 0; i < 7; i++) {
+        const fixedBox = document.getElementById("fixed-" + i);
+        const slideBox = document.getElementById("slide-" + i);
+        const chip = document.getElementById("chip-" + i);
+
+        fixedBox.classList.remove("active-row", "selected-row");
+        slideBox.classList.remove("revealed", "practice-correct", "practice-wrong", "selected-box");
+        slideBox.innerHTML = "";
+        chip.classList.remove("highlight");
+      }
+    }
+
+    function revealItem(item, isPractice = false) {
+      const slideBox = document.getElementById("slide-" + item.rowIndex);
+      slideBox.classList.remove("selected-box", "practice-wrong");
+      slideBox.innerHTML =
+        '<div class="slide-inner">' +
+          '<span class="num-badge">' + item.digit + '</span>' +
+          '<span class="label-text">' + item.name + '</span>' +
+        '</div>';
+      slideBox.classList.add("revealed");
+      if (isPractice) {
+        slideBox.classList.add("practice-correct");
+      }
+      revealedRows.add(item.rowIndex);
+    }
+
+    function showNextStep() {
+      if (currentStep >= sequence.length) {
+        clearInterval(slideTimer);
+        slideTimer = null;
+        document.querySelectorAll(".digit-chip").forEach(el => el.classList.remove("highlight"));
+        document.querySelectorAll(".box-fixed").forEach(el => el.classList.remove("active-row"));
+        return;
+      }
+
+      document.querySelectorAll(".digit-chip").forEach(el => el.classList.remove("highlight"));
+      document.querySelectorAll(".box-fixed").forEach(el => el.classList.remove("active-row"));
+
+      const item = sequence[currentStep];
+      const fixedBox = document.getElementById("fixed-" + item.rowIndex);
+      const chip = document.getElementById("chip-" + item.chipIndex);
+
+      fixedBox.classList.add("active-row");
+      chip.classList.add("highlight");
+      revealItem(item, false);
+
+      currentStep++;
+
+      if (currentStep >= sequence.length) {
+        clearInterval(slideTimer);
+        slideTimer = null;
+      }
+    }
+
+    function runSlideshow() {
+      resetBoard(false);
+      showNextStep();
+      slideTimer = setInterval(showNextStep, 3000);
+    }
+
+    function setupPracticeBoard(keepFeedback = false) {
+      resetBoard(keepFeedback);
+    }
+
+    function updateModeUI() {
+      const mainContent = document.getElementById("mainContent");
+      const startActions = document.getElementById("startActions");
+      const columnsWrapper = document.getElementById("columnsWrapper");
+      const switchModeBtn = document.getElementById("switchModeBtn");
+      const formulaCard = document.getElementById("formulaCard");
+      const digitPad = document.getElementById("digitPad");
+
+      mainContent.classList.add("active");
+      startActions.style.display = "none";
+
+      if (currentMode === "practice") {
+        formulaCard.classList.add("hidden");
+        digitPad.classList.add("active");
+        columnsWrapper.classList.add("practice-mode");
+        switchModeBtn.textContent = "အခါ ထူပုံ ကြည့်မည်";
+        switchModeBtn.className = "btn btn-primary";
+      } else {
+        formulaCard.classList.remove("hidden");
+        digitPad.classList.remove("active");
+        columnsWrapper.classList.remove("practice-mode");
+        switchModeBtn.textContent = "လေ့ကျင့်ရန်";
+        switchModeBtn.className = "btn btn-practice";
+      }
+    }
+
+    function startWatchMode() {
+      currentMode = "watch";
+      updateModeUI();
+      runSlideshow();
+    }
+
+    function startPracticeMode() {
+      currentMode = "practice";
+      updateModeUI();
+      setupPracticeBoard(false);
+    }
+
+    function restartCurrentMode() {
+      if (currentMode === "practice") {
+        setupPracticeBoard(false);
+      } else {
+        runSlideshow();
+      }
+    }
+
+    function toggleMode() {
+      if (currentMode === "watch") {
+        startPracticeMode();
+      } else {
+        startWatchMode();
+      }
+    }
+
+    function handleRowSelect(rowIndex) {
+      if (currentMode !== "practice") return;
+      if (isLocked) return;
+      if (currentStep >= sequence.length) return;
+      if (revealedRows.has(rowIndex)) return;
+
+      clearSelectionHighlights();
+      selectedRow = rowIndex;
+
+      const fixedBox = document.getElementById("fixed-" + rowIndex);
+      const slideBox = document.getElementById("slide-" + rowIndex);
+      fixedBox.classList.add("selected-row");
+      slideBox.classList.add("selected-box");
+      slideBox.textContent = "ဂဏန်းရွေးပါ";
+
+      const feedbackCard = document.getElementById("feedbackCard");
+      if (feedbackCard.classList.contains("error") || feedbackCard.classList.contains("info")) {
+        hideFeedback();
+      }
+    }
+
+    function handleDigitSelect(chosenDigit) {
+      if (currentMode !== "practice") return;
+      if (isLocked) return;
+      if (currentStep >= sequence.length) return;
+
+      if (selectedRow === null) {
+        showFeedback("info", "ထူမည့် အကွက်ကို အရင် ရွေးချယ်ပါ");
+        return;
+      }
+
+      const expectedItem = sequence[currentStep];
+      const targetRow = selectedRow;
+
+      if (targetRow === expectedItem.rowIndex && chosenDigit === expectedItem.digit) {
+        clearSelectionHighlights();
+        revealItem(expectedItem, true);
+        selectedRow = null;
+        currentStep++;
+
+        if (currentStep < sequence.length) {
+          showFeedback("success", "သင် အောင်မြင်ပါသည်။ ဆက်ထည့်ပါ");
+        } else {
+          showFeedback("success", "သင် အောင်မြင်ပါသည်။ အခါတိုင် ထူခြင်း ပြီးဆုံးပါပြီ။");
+        }
+      } else {
+        isLocked = true;
+        const fixedBox = document.getElementById("fixed-" + targetRow);
+        const wrongSlideBox = document.getElementById("slide-" + targetRow);
+        fixedBox.classList.remove("selected-row");
+        wrongSlideBox.classList.remove("selected-box");
+        wrongSlideBox.classList.add("practice-wrong");
+        wrongSlideBox.innerHTML =
+          '<div class="slide-inner">' +
+            '<span class="num-badge">' + chosenDigit + '</span>' +
+            '<span class="label-text">' + rowNames[targetRow] + '</span>' +
+          '</div>';
+
+        showFeedback("error", "သင်၏ အခါတိုင် ထူမှု လွဲနေပါသည်။ အစမှ ပြန်၍ ထူပါ");
+
+        resetTimer = setTimeout(() => {
+          setupPracticeBoard(true);
+        }, 900);
+      }
+    }
+  </script>
+
+</body>
+</html>
